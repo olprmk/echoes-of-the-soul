@@ -1,0 +1,14 @@
+bow_release and grass_step effects — CC BY-SA 3.0
+https://creativecommons.org/licenses/by-sa/3.0/
+Original archery and grass effects © 2009 Wildfire Games
+http://www.wildfiregames.com/
+https://github.com/0ad/0ad/tree/master/binaries/data/mods/public/audio/attack/weapon
+https://github.com/0ad/0ad/tree/master/binaries/data/mods/public/audio/actor/singlesteps
+Additional footstep_grass layers from Impact Sounds by Kenney
+https://kenney.nl/assets/impact-sounds
+Edits include trimming, pitch and level changes, filtering, layering and sequencing.
+
+Boss attacks from Purrlin (audio/sfx)
+morvin_bolt — bosses/morvin/bolt.wav
+grom_charge — bosses/gromoklyk/swing.wav
+slime_whip — slime_whip.wav
