@@ -4,21 +4,32 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Echoes of the Soul</title>
+<meta name="theme-color" content="#040319">
+<meta name="apple-mobile-web-app-title" content="Echoes">
+<link rel="icon" type="image/png" sizes="64x64" href="archer-64.png">
+<link rel="apple-touch-icon" sizes="180x180" href="archer-180.png">
+<link rel="preload" as="image" href="boot.png">
 <style>
-*{box-sizing:border-box}html,body,canvas{background:#070b18;width:100%;height:100%;margin:0;display:block;overflow:hidden;outline:none}canvas{touch-action:none}
-#wait{position:fixed;inset:0;display:grid;place-content:center;background:radial-gradient(ellipse at 50% 70%,#213046,#060916 75%);color:#ffe9be;text-align:center}
-h1{margin:0 0 2rem;letter-spacing:.09em;font:bold clamp(30px,7vw,88px) Georgia,serif;text-shadow:0 2px 6px #000}
-progress{width:min(66vw,430px);height:6px;border:none;background:#364653;accent-color:#35dfc9}
-progress::-webkit-progress-bar{background:#364653}progress::-webkit-progress-value{background:#35dfc9}
-p{font:16px Georgia,serif;max-width:70vw}
+*{box-sizing:border-box}html,body,canvas{background:#040319;width:100%;height:100%;margin:0;display:block;overflow:hidden;outline:none}canvas{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}body{overscroll-behavior:none}
+:root{--unit:min(.15625vw,.27777778vh)}
+#safe{position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#wait{position:fixed;inset:0;display:grid;place-items:center;background:#040319;z-index:2;color:#fff0c4}
+#splash{width:min(100vw,177.77778vh);aspect-ratio:16/9;position:relative;background:center / 100% 100% no-repeat url("boot.png");image-rendering:pixelated}
+#track{position:absolute;left:30.46875%;top:65.55556%;width:39.0625%;height:2.22222%;background:#090e17}
+#fill{height:75%;position:absolute;top:12.5%;left:0;width:0;background:linear-gradient(#d5ffae 16.66%,#79e984 16.66%);transition:width .16s linear}
+#wait p{position:absolute;top:72%;font:16px system-ui;max-width:80%;text-align:center}
+#turn{z-index:3}
 #turn{display:none}@media (orientation:portrait){#turn{display:grid;position:fixed;inset:0;place-content:center;text-align:center;font:bold 19px system-ui;background:#100f20;color:#ffe5ac;padding:32px}}
-#full{position:fixed;left:calc(50% + min(45.859375vw,81.527778vh));top:calc(50% - min(23.90625vw,42.5vh));transform:translate(-50%,-50%);width:min(6.5625vw,11.666667vh);aspect-ratio:1;padding:0;border:0;background:none;display:grid;place-items:center;touch-action:manipulation;color:#fff0c4}
+#full{position:fixed;right:calc(var(--unit)*6 + min(env(safe-area-inset-right,0px),50vw - var(--unit)*300));top:calc(var(--unit)*6 + env(safe-area-inset-top,0px));width:calc(var(--unit)*42);aspect-ratio:1;padding:0;border:0;background:none;display:grid;place-items:center;touch-action:manipulation;color:#fff0c4}
 #full svg{width:100%;height:100%;shape-rendering:crispEdges}
 #full .exit,#full.on .enter{display:none}#full.on .exit{display:block}
 #help{position:fixed;top:18%;left:50%;transform:translateX(-50%);width:min(84%,490px);border:1px solid #ffc45e;background:#181527;color:#fff0cf;font:15px system-ui;text-align:center;padding:12px;pointer-events:none}
 </style><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="game.webmanifest"></head>
 <body><canvas id="canvas" tabindex="0" aria-label="Echoes of the Soul"></canvas>
-<div id="wait"><h1>ECHOES OF THE SOUL</h1><progress max="1"></progress><p role="status"></p></div>
+<div id="safe"></div>
+<div id="wait"><div id="splash" role="img" aria-label="Echoes of the Soul">
+<div id="track" role="progressbar" aria-label="Завантаження гри" aria-valuemin="0" aria-valuemax="100"><div id="fill"></div></div>
+</div><p role="status"></p></div>
 <button id="full" type="button" aria-label="На весь екран"><svg viewBox="0 0 42 42" fill="none">
 <path fill="#171627" d="M3 0H39V1H41V3H42V39H41V41H39V42H3V41H1V39H0V3H1V1H3Z"/>
 <path stroke="#ffc45e" d="M4 1.5H38M4 40.5H38M1.5 4V38M40.5 4V38M2 2.5H3M39 2.5H40M2 39.5H3M39 39.5H40"/>
@@ -31,6 +42,24 @@ p{font:16px Georgia,serif;max-width:70vw}
 <script>
 const canvas=document.getElementById('canvas'),wait=document.getElementById('wait');
 canvas.oncontextmenu=e=>e.preventDefault();
+canvas.addEventListener('selectstart',e=>e.preventDefault());
+window.echoesInsets=()=>{
+ const css=getComputedStyle(document.getElementById('safe'));
+ const unit=Math.min(innerWidth/640,innerHeight/360);
+ return ['Left','Top','Right','Bottom'].map(edge=>Math.ceil(parseFloat(css['padding'+edge])/unit)).join(',');
+};
+let loaded=0;
+function progress(value){
+ loaded=Math.max(loaded,Math.min(100,Math.round(value)));
+ document.getElementById('fill').style.width=loaded+'%';
+ document.getElementById('track').setAttribute('aria-valuenow',loaded);
+}
+window.echoesReady=()=>{
+ if(!wait.isConnected)return;
+ progress(100);
+ setTimeout(()=>{wait.remove();canvas.focus()},180);
+};
+progress(1);
 const full=document.querySelector('#full'),msg=document.querySelector('#help'),page=document.documentElement;
 const expanded=()=>document.fullscreenElement||document.webkitFullscreenElement;
 function syncFull(){
@@ -52,12 +81,13 @@ full.onclick=async()=>{
  }finally{canvas.focus()}
 };
 async function launch(){
- if(!window.DecompressionStream)throw new Error('Please update your browser to load this game.');
+ if(!window.DecompressionStream)throw new Error('Онови браузер для запуску гри.');
  const game=new Engine({canvas,executable:'index',variant:'single',canvasResizePolicy:2,gdextensionLibs:[],
- fileSizes:{'index.wasm':10054758,'index.pck':2801264},
- onProgress:(n,total)=>{if(total>0)wait.querySelector('progress').value=n/total}});
+ fileSizes:{'index.wasm':10054758,'index.pck':2916180},
+ onProgress:(n,total)=>{if(total>0&&wait.isConnected)progress(n/total*88)}});
  await game.startGame();
- wait.remove();canvas.focus();
+ if(wait.isConnected)progress(94);
+ setTimeout(window.echoesReady,8000);
 }
-launch().catch(err=>{console.error(err);wait.querySelector('p').textContent=err.message || 'Loading failed. Please reload the page.'});
+launch().catch(err=>{console.error(err);wait.querySelector('p').textContent=err.message || 'Не вдалося завантажити гру. Онови сторінку.'});
 </script><div id="turn">Поверни телефон горизонтально</div></body></html>
