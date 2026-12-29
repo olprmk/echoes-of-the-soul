@@ -12,17 +12,43 @@ progress{width:min(66vw,430px);height:6px;border:none;background:#364653;accent-
 progress::-webkit-progress-bar{background:#364653}progress::-webkit-progress-value{background:#35dfc9}
 p{font:16px Georgia,serif;max-width:70vw}
 #turn{display:none}@media (orientation:portrait){#turn{display:grid;position:fixed;inset:0;place-content:center;text-align:center;font:bold 19px system-ui;background:#100f20;color:#ffe5ac;padding:32px}}
-</style></head>
+#full{position:fixed;left:calc(50% + min(22vw,39.111vh));top:calc(50% - min(24.4vw,43.377vh));transform:translate(-50%,-50%);width:clamp(36px,min(6.25vw,11.11vh),64px);aspect-ratio:1;padding:0;border:0;background:none;display:grid;place-items:center;touch-action:manipulation;color:#ffefc9}
+#full svg{width:82%;height:82%;background:#181527;border:2px solid #ffc45e;box-shadow:0 2px #140f1d;padding:15%}
+#full .exit,#full.on .enter{display:none}#full.on .exit{display:block}
+#help{position:fixed;top:18%;left:50%;transform:translateX(-50%);width:min(84%,490px);border:1px solid #ffc45e;background:#181527;color:#fff0cf;font:15px system-ui;text-align:center;padding:12px;pointer-events:none}
+</style><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="game.webmanifest"></head>
 <body><canvas id="canvas" tabindex="0" aria-label="Echoes of the Soul"></canvas>
 <div id="wait"><h1>ECHOES OF THE SOUL</h1><progress max="1"></progress><p role="status"></p></div>
+<button id="full" type="button" aria-label="На весь екран"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5"><path class="enter" d="M1 7V1H7M13 1H19V7M19 13V19H13M7 19H1V13"/><path class="exit" d="M1 7H7V1M13 1V7H19M19 13H13V19M7 19V13H1"/></svg></button>
+<div id="help" hidden></div>
 <script src="index.js"></script>
 <script>
 const canvas=document.getElementById('canvas'),wait=document.getElementById('wait');
 canvas.oncontextmenu=e=>e.preventDefault();
+const full=document.querySelector('#full'),msg=document.querySelector('#help'),page=document.documentElement;
+const expanded=()=>document.fullscreenElement||document.webkitFullscreenElement;
+function syncFull(){
+ full.classList.toggle('on',!!expanded());
+ full.setAttribute('aria-label',expanded()?'Вийти з повного екрана':'На весь екран');
+}
+for(const event of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(event,syncFull);
+let timer;
+full.onclick=async()=>{
+ try {
+  if(expanded()) await (document.exitFullscreen||document.webkitExitFullscreen).call(document);
+  else if(page.requestFullscreen) await page.requestFullscreen();
+  else if(page.webkitRequestFullscreen) await page.webkitRequestFullscreen();
+  else throw Error();
+  syncFull();
+ }catch{
+  msg.textContent='Браузер не дозволив повний екран. Спробуй додати гру на початковий екран і відкрити з іконки.';
+  msg.hidden=false;clearTimeout(timer);timer=setTimeout(()=>msg.hidden=true,5200);
+ }finally{canvas.focus()}
+};
 async function launch(){
  if(!window.DecompressionStream)throw new Error('Please update your browser to load this game.');
  const game=new Engine({canvas,executable:'index',variant:'single',canvasResizePolicy:2,gdextensionLibs:[],
- fileSizes:{'index.wasm':10054758,'index.pck':2799984},
+ fileSizes:{'index.wasm':10054758,'index.pck':2800496},
  onProgress:(n,total)=>{if(total>0)wait.querySelector('progress').value=n/total}});
  await game.startGame();
  wait.remove();canvas.focus();
