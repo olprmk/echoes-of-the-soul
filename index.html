@@ -13,11 +13,11 @@
 *{box-sizing:border-box}html,body,canvas{background:#040319;width:100%;height:100%;margin:0;display:block;overflow:hidden;outline:none}canvas{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}body{overscroll-behavior:none}
 :root{--unit:min(.15625vw,.27777778vh)}
 #safe{position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
-#wait{position:fixed;inset:0;display:grid;place-items:center;background:#040319;z-index:2;color:#fff0c4}
-#splash{width:min(100vw,177.77778vh);aspect-ratio:16/9;position:relative;background:center / 100% 100% no-repeat url("boot.png");image-rendering:pixelated}
-#track{position:absolute;left:30.46875%;top:65.55556%;width:39.0625%;height:2.22222%;background:#090e17}
+#wait{position:fixed;inset:0;container-type:size;background:#040319;z-index:2;color:#fff0c4}
+#splash{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100%,177.77778vh);width:min(100cqw,177.77778cqh);aspect-ratio:16/9;background:center / 100% 100% no-repeat url("boot.png");image-rendering:pixelated}
+#track{position:absolute;left:30.46875%;top:65.833333%;width:39.0625%;height:2.22222%;background:#090e17}
 #fill{height:75%;position:absolute;top:12.5%;left:0;width:0;background:linear-gradient(#d5ffae 16.66%,#79e984 16.66%);transition:width .16s linear}
-#wait p{position:absolute;top:72%;font:16px system-ui;max-width:80%;text-align:center}
+#wait p{position:absolute;top:72%;left:10%;width:80%;font:16px system-ui;text-align:center}
 #turn{z-index:3}
 #turn{display:none}@media (orientation:portrait){#turn{display:grid;position:fixed;inset:0;place-content:center;text-align:center;font:bold 19px system-ui;background:#100f20;color:#ffe5ac;padding:32px}}
 #full{position:fixed;right:calc(var(--unit)*6 + min(env(safe-area-inset-right,0px),50vw - var(--unit)*300));top:calc(var(--unit)*6 + env(safe-area-inset-top,0px));width:calc(var(--unit)*42);aspect-ratio:1;padding:0;border:0;background:none;display:grid;place-items:center;touch-action:manipulation;color:#fff0c4}
@@ -83,7 +83,7 @@ full.onclick=async()=>{
 async function launch(){
  if(!window.DecompressionStream)throw new Error('Онови браузер для запуску гри.');
  const game=new Engine({canvas,executable:'index',variant:'single',canvasResizePolicy:2,gdextensionLibs:[],
- fileSizes:{'index.wasm':10054758,'index.pck':2916180},
+ fileSizes:{'index.wasm':10054758,'index.pck':2916420},
  onProgress:(n,total)=>{if(total>0&&wait.isConnected)progress(n/total*88)}});
  await game.startGame();
  if(wait.isConnected)progress(94);
