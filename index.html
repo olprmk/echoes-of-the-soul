@@ -12,14 +12,20 @@ progress{width:min(66vw,430px);height:6px;border:none;background:#364653;accent-
 progress::-webkit-progress-bar{background:#364653}progress::-webkit-progress-value{background:#35dfc9}
 p{font:16px Georgia,serif;max-width:70vw}
 #turn{display:none}@media (orientation:portrait){#turn{display:grid;position:fixed;inset:0;place-content:center;text-align:center;font:bold 19px system-ui;background:#100f20;color:#ffe5ac;padding:32px}}
-#full{position:fixed;left:calc(50% + min(22vw,39.111vh));top:calc(50% - min(24.4vw,43.377vh));transform:translate(-50%,-50%);width:clamp(36px,min(6.25vw,11.11vh),64px);aspect-ratio:1;padding:0;border:0;background:none;display:grid;place-items:center;touch-action:manipulation;color:#ffefc9}
-#full svg{width:82%;height:82%;background:#181527;border:2px solid #ffc45e;box-shadow:0 2px #140f1d;padding:15%}
+#full{position:fixed;left:calc(50% + min(45.859375vw,81.527778vh));top:calc(50% - min(23.90625vw,42.5vh));transform:translate(-50%,-50%);width:min(6.5625vw,11.666667vh);aspect-ratio:1;padding:0;border:0;background:none;display:grid;place-items:center;touch-action:manipulation;color:#fff0c4}
+#full svg{width:100%;height:100%;shape-rendering:crispEdges}
 #full .exit,#full.on .enter{display:none}#full.on .exit{display:block}
 #help{position:fixed;top:18%;left:50%;transform:translateX(-50%);width:min(84%,490px);border:1px solid #ffc45e;background:#181527;color:#fff0cf;font:15px system-ui;text-align:center;padding:12px;pointer-events:none}
 </style><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="game.webmanifest"></head>
 <body><canvas id="canvas" tabindex="0" aria-label="Echoes of the Soul"></canvas>
 <div id="wait"><h1>ECHOES OF THE SOUL</h1><progress max="1"></progress><p role="status"></p></div>
-<button id="full" type="button" aria-label="На весь екран"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5"><path class="enter" d="M1 7V1H7M13 1H19V7M19 13V19H13M7 19H1V13"/><path class="exit" d="M1 7H7V1M13 1V7H19M19 13H13V19M7 19V13H1"/></svg></button>
+<button id="full" type="button" aria-label="На весь екран"><svg viewBox="0 0 42 42" fill="none">
+<path fill="#171627" d="M3 0H39V1H41V3H42V39H41V41H39V42H3V41H1V39H0V3H1V1H3Z"/>
+<path stroke="#ffc45e" d="M4 1.5H38M4 40.5H38M1.5 4V38M40.5 4V38M2 2.5H3M39 2.5H40M2 39.5H3M39 39.5H40"/>
+<g stroke="currentColor" stroke-width="3" transform="translate(11.5 11.5)">
+<path class="enter" d="M1 7V1H7M12 1H18V7M18 12V18H12M7 18H1V12"/>
+<path class="exit" d="M1 7H7V1M12 1V7H18M18 12H12V18M7 18V12H1"/>
+</g></svg></button>
 <div id="help" hidden></div>
 <script src="index.js"></script>
 <script>
@@ -48,7 +54,7 @@ full.onclick=async()=>{
 async function launch(){
  if(!window.DecompressionStream)throw new Error('Please update your browser to load this game.');
  const game=new Engine({canvas,executable:'index',variant:'single',canvasResizePolicy:2,gdextensionLibs:[],
- fileSizes:{'index.wasm':10054758,'index.pck':2800496},
+ fileSizes:{'index.wasm':10054758,'index.pck':2801264},
  onProgress:(n,total)=>{if(total>0)wait.querySelector('progress').value=n/total}});
  await game.startGame();
  wait.remove();canvas.focus();
