@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="game.webmanifest">
 <title>Echoes of the Soul</title>
 <meta name="theme-color" content="#040319">
 <meta name="apple-mobile-web-app-title" content="Echoes">
@@ -10,7 +14,10 @@
 <link rel="apple-touch-icon" sizes="180x180" href="archer-180.png">
 <link rel="preload" as="image" href="boot.png">
 <style>
-*{box-sizing:border-box}html,body,canvas{background:#040319;width:100%;height:100%;margin:0;display:block;overflow:hidden;outline:none}canvas{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}body{overscroll-behavior:none}
+*{box-sizing:border-box}html,body,canvas{background:#040319;width:100%;height:100%;margin:0;display:block;overflow:hidden;outline:none}canvas{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}body{position:fixed;inset:0;overscroll-behavior:none;touch-action:none}
+@supports (height:100dvh){body{width:100dvw;height:100dvh}}
+#canvas{position:absolute;inset:0}
+#full[hidden]{display:none}
 :root{--unit:min(.15625vw,.27777778vh)}
 #safe{position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 #wait{position:fixed;inset:0;container-type:size;background:#040319;z-index:2;color:#fff0c4}
@@ -24,7 +31,7 @@
 #full svg{width:100%;height:100%;shape-rendering:crispEdges}
 #full .exit,#full.on .enter{display:none}#full.on .exit{display:block}
 #help{position:fixed;top:18%;left:50%;transform:translateX(-50%);width:min(84%,490px);border:1px solid #ffc45e;background:#181527;color:#fff0cf;font:15px system-ui;text-align:center;padding:12px;pointer-events:none}
-</style><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="game.webmanifest"></head>
+</style></head>
 <body><canvas id="canvas" tabindex="0" aria-label="Echoes of the Soul"></canvas>
 <div id="safe"></div>
 <div id="wait"><div id="splash" role="img" aria-label="Echoes of the Soul">
@@ -43,9 +50,29 @@
 const canvas=document.getElementById('canvas'),wait=document.getElementById('wait');
 canvas.oncontextmenu=e=>e.preventDefault();
 canvas.addEventListener('selectstart',e=>e.preventDefault());
+// Use the whole viewport for the world. Only the HUD needs safe-area padding.
+function fitScreen(){
+ const {width,height}=canvas.getBoundingClientRect();
+ if(!width||!height)return;
+ const scale=window.devicePixelRatio||1;
+ const w=Math.round(width*scale), h=Math.round(height*scale);
+ if(canvas.width!==w)canvas.width=w;
+ if(canvas.height!==h)canvas.height=h;
+ document.documentElement.style.setProperty('--unit',Math.min(width/640,height/360)+'px');
+}
+let resizeFrame;
+function scheduleFit(){
+ cancelAnimationFrame(resizeFrame);
+ resizeFrame=requestAnimationFrame(fitScreen);
+}
+new ResizeObserver(scheduleFit).observe(document.body);
+for(const type of ['resize','orientationchange','pageshow'])window.addEventListener(type,scheduleFit);
+window.visualViewport?.addEventListener('resize',scheduleFit);
+document.addEventListener('visibilitychange',scheduleFit);
+fitScreen();
 window.echoesInsets=()=>{
  const css=getComputedStyle(document.getElementById('safe'));
- const unit=Math.min(innerWidth/640,innerHeight/360);
+ const unit=Math.min(canvas.clientWidth/640,canvas.clientHeight/360);
  return ['Left','Top','Right','Bottom'].map(edge=>Math.ceil(parseFloat(css['padding'+edge])/unit)).join(',');
 };
 let loaded=0;
@@ -57,12 +84,15 @@ function progress(value){
 window.echoesReady=()=>{
  if(!wait.isConnected)return;
  progress(100);
- setTimeout(()=>{wait.remove();canvas.focus()},180);
+ setTimeout(()=>{wait.remove();canvas.focus({preventScroll:true})},180);
 };
 progress(1);
 const full=document.querySelector('#full'),msg=document.querySelector('#help'),page=document.documentElement;
+// An iPhone Home Screen web app is already in its own full-screen window.
+full.hidden=navigator.standalone===true;
 const expanded=()=>document.fullscreenElement||document.webkitFullscreenElement;
 function syncFull(){
+ scheduleFit();
  full.classList.toggle('on',!!expanded());
  full.setAttribute('aria-label',expanded()?'Вийти з повного екрана':'На весь екран');
 }
@@ -71,18 +101,18 @@ let timer;
 full.onclick=async()=>{
  try {
   if(expanded()) await (document.exitFullscreen||document.webkitExitFullscreen).call(document);
-  else if(page.requestFullscreen) await page.requestFullscreen();
+  else if(page.requestFullscreen) await page.requestFullscreen({navigationUI:'hide'});
   else if(page.webkitRequestFullscreen) await page.webkitRequestFullscreen();
   else throw Error();
   syncFull();
  }catch{
   msg.textContent='Браузер не дозволив повний екран. Спробуй додати гру на початковий екран і відкрити з іконки.';
   msg.hidden=false;clearTimeout(timer);timer=setTimeout(()=>msg.hidden=true,5200);
- }finally{canvas.focus()}
+ }finally{canvas.focus({preventScroll:true})}
 };
 async function launch(){
  if(!window.DecompressionStream)throw new Error('Онови браузер для запуску гри.');
- const game=new Engine({canvas,executable:'index',variant:'single',canvasResizePolicy:2,gdextensionLibs:[],
+ const game=new Engine({canvas,executable:'index',variant:'single',canvasResizePolicy:0,gdextensionLibs:[],
  fileSizes:{'index.wasm':10054758,'index.pck':2989544},
  onProgress:(n,total)=>{if(total>0&&wait.isConnected)progress(n/total*88)}});
  await game.startGame();
