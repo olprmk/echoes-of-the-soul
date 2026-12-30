@@ -83,7 +83,7 @@ full.onclick=async()=>{
 async function launch(){
  if(!window.DecompressionStream)throw new Error('Онови браузер для запуску гри.');
  const game=new Engine({canvas,executable:'index',variant:'single',canvasResizePolicy:2,gdextensionLibs:[],
- fileSizes:{'index.wasm':10054758,'index.pck':2988792},
+ fileSizes:{'index.wasm':10054758,'index.pck':2988824},
  onProgress:(n,total)=>{if(total>0&&wait.isConnected)progress(n/total*88)}});
  await game.startGame();
  if(wait.isConnected)progress(94);
